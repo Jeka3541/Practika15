@@ -1,0 +1,277 @@
+namespace Practika15
+{
+    //задание 1
+    public interface IWorker
+    {
+        void Work();
+    }
+    public interface ICharger
+    {
+        void Charge();
+    }
+    public class Robot : IWorker, ICharger
+    {
+        public string Name { get; private set; }
+        public int EnergyLevel { get; private set; }
+        public Robot(string name, int initialEnergy = 100)
+        {
+            Name = name;
+
+            if (initialEnergy < 0)
+                EnergyLevel = 0;
+            else if (initialEnergy > 100)
+                EnergyLevel = 100;
+            else
+                EnergyLevel = initialEnergy;
+
+            Console.WriteLine($"Робот '{Name}' создан. Энергия: {EnergyLevel}");
+        }
+        public void Work()
+        {
+            if (EnergyLevel >= 20)
+            {
+                EnergyLevel -= 20;
+                Console.WriteLine($"{Name} поработал. Энергия: {EnergyLevel}");
+            }
+            else
+            {
+                Console.WriteLine($"{Name}: недостаточно энергии! Текущий уровень: {EnergyLevel}");
+            }
+        }
+        public void Charge()
+        {
+            EnergyLevel += 50;
+            if (EnergyLevel > 100)
+                EnergyLevel = 100;
+
+            Console.WriteLine($"{Name} зарядился. Энергия: {EnergyLevel}");
+        }
+    }
+    public class Program
+    {
+        public static void Main(string[] args)
+        {
+            Robot robot = new Robot("Кибернатик", 80);
+            robot.Work();
+            robot.Work();
+            robot.Charge();
+            robot.Work();
+
+        }
+    }
+}
+    //задание 2
+    public interface SmartHome
+    {
+        void TurnOn();
+        void TurnOff();
+    }
+    public interface ILevelSettable
+    {
+        void SetLevel(int level);
+    }
+    public class Lamp : SmartHome, ILevelSettable
+    {
+        private int level;
+        public void TurnOn()
+        {
+            level = 100;
+            Console.WriteLine($"Лампа включена. Уровень: {level}");
+        }
+        public void TurnOff()
+        {
+            level = 0;
+            Console.WriteLine($"Лампа выключена. Уровень: {level}");
+        }
+        public void SetLevel(int newLevel)
+        {
+            if (newLevel < 0) newLevel = 0;
+            if (newLevel > 100) newLevel = 100;
+            level = newLevel;
+            Console.WriteLine($"Уровень лампы: {level}");
+        }
+    }
+    public class Fan : SmartHome
+    {
+        public void TurnOn()
+        {
+            Console.WriteLine("Вентилятор включен");
+        }
+        public void TurnOff()
+        {
+            Console.WriteLine("Вентилятор выключен");
+        }
+    }
+    class Program
+    {
+        static void Main()
+        {
+            Lamp lamp = new Lamp();
+            Fan fan = new Fan();
+            fan.TurnOn();
+            fan.TurnOff();
+            lamp.TurnOn();
+            lamp.SetLevel(53);
+            lamp.TurnOff();
+
+        }
+    }
+}
+    //задание 3
+    public interface IPriceable
+    {
+        decimal GetPrice();
+    }
+    public interface IWarrantable
+    {
+        int GetWarrantyMonths();
+    }
+    public class MobilePhone : IPriceable, IWarrantable
+    {
+        public decimal Price { get; set; }
+        public int WarrantyMonths { get; set; }
+        public MobilePhone(decimal price, int warrantyMonths)
+        {
+            Price = price;
+            WarrantyMonths = warrantyMonths;
+        }
+        public decimal GetPrice()
+        {
+            return Price;
+        }
+        public int GetWarrantyMonths()
+        {
+            return WarrantyMonths;
+        }
+    }
+    public class Notebook : IPriceable
+    {
+        public decimal Price { get; set; }
+        public Notebook(decimal price)
+        {
+            Price = price;
+        }
+        public decimal GetPrice()
+        {
+            return Price;
+        }
+    }
+    class Program
+    {
+        static void Main()
+        {
+            MobilePhone phone = new MobilePhone(22000, 5);
+            Notebook notebook = new Notebook(75000);
+            decimal totalCost = phone.GetPrice() + notebook.GetPrice();
+            Console.WriteLine("Общая стоимость: " + totalCost + " руб.");
+            Console.WriteLine("Гарантия телефона: " + phone.GetWarrantyMonths() + " месяцев");
+
+        }
+    }
+}
+//задание 4
+    public interface IAttack
+    {
+        void Attack();
+    }
+    public interface IHeal
+    {
+        void Heal();
+    }
+    public class Warrior : IAttack
+    {
+        public void Attack()
+        {
+            Console.WriteLine("Воин атакует!");
+        }
+    }
+    public class Mage : IAttack, IHeal
+    {
+        public void Attack()
+        {
+            Console.WriteLine("Маг атакует!");
+        }
+        public void Heal()
+        {
+            Console.WriteLine("Маг лечит!");
+        }
+    }
+    class Program
+    {
+        static void Main()
+        {
+            Warrior warrior = new Warrior();
+            Mage mage = new Mage();
+
+            warrior.Attack();
+            mage.Attack();
+            mage.Heal();
+            
+        }
+    }
+}
+    //задание 5
+    interface IDepositWithdraw
+    {
+        void Deposit(double amount);
+        void Withdraw(double amount);
+    }
+    interface ITransfer
+    {
+        void Transfer(BankAccount targetAccount, double amount);
+    }
+    class BankAccount : IDepositWithdraw, ITransfer
+    {
+        private double balance;
+        public BankAccount(double initialBalance)
+        {
+            balance = initialBalance;
+        }
+        public void Deposit(double amount)
+        {
+            if (amount > 0)
+            {
+                balance += amount;
+                Console.WriteLine($"Внесено {amount}. Новый баланс: {balance}");
+            }
+            else Console.WriteLine("Сумма должна быть больше 0.");
+        }
+        public void Withdraw(double amount)
+        {
+            if (amount > 0 && balance >= amount)
+            {
+                balance -= amount;
+                Console.WriteLine($"Снято {amount}. Новый баланс: {balance}");
+            }
+            else Console.WriteLine("Недостаточно средств или сумма должна быть больше 0.");
+        }
+        public void Transfer(BankAccount targetAccount, double amount)
+        {
+            if (amount > 0 && balance >= amount)
+            {
+                balance -= amount;
+                targetAccount.Deposit(amount);
+                Console.WriteLine($"Переведено {amount} на другой счёт. Новый баланс: {balance}");
+            }
+            else Console.WriteLine("Недостаточно средств или сумма должна быть больше 0.");
+        }
+        public double GetBalance()
+        {
+            return balance;
+        }
+    }
+    class Program
+    {
+        static void Main(string[] args)
+        {
+            BankAccount account1 = new BankAccount(1200);
+            BankAccount account2 = new BankAccount(6000);
+            account1.Deposit(200);
+            account1.Withdraw(300);
+            account1.Transfer(account2, 400);
+            Console.WriteLine($"Баланс счёта 1: {account1.GetBalance()}");
+            Console.WriteLine($"Баланс счёта 2: {account2.GetBalance()}");
+            Console.ReadLine();
+        }
+    }
+}
